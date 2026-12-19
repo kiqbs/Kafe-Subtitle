@@ -10,6 +10,7 @@ import type {
 import type { ProviderManager } from '../providers/provider.manager.js';
 import type { SubtitleCache } from '../cache/subtitle-cache.js';
 import { rankSubtitlePairs } from '../matching/pair-ranker.js';
+import { resolvePublicBaseUrl } from '../utils/public-url.js';
 
 export interface SubtitlesRouteDeps {
   config: AppConfig;
@@ -79,15 +80,6 @@ export function parseStremioExtra(rawExtra?: string): StremioExtraArgs {
       : undefined;
 
   return { videoHash, videoSize, filename };
-}
-
-function resolvePublicBaseUrl(request: FastifyRequest, config: AppConfig): string {
-  if (config.PUBLIC_URL) {
-    return config.PUBLIC_URL.replace(/\/+$/, '');
-  }
-  const host = request.headers.host || `localhost:${config.PORT}`;
-  const protocol = request.protocol || 'http';
-  return `${protocol}://${host}`;
 }
 
 export async function registerSubtitlesRoute(

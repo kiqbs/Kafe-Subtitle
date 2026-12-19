@@ -60,6 +60,33 @@ describe('Stremio/Nuvio Addon Integration', () => {
     expect(manifest.id).toBe('com.kafesubtitle.dual');
     expect(manifest.types).toEqual(['movie', 'series']);
     expect(manifest.idPrefixes).toEqual(['tt']);
+    expect(manifest.logo).toBe('http://localhost:80/logo.png');
+
+    const logoRes = await app.inject({
+      method: 'GET',
+      url: '/logo.png',
+      headers: { origin: 'https://web.stremio.com' },
+    });
+
+    expect(logoRes.statusCode).toBe(200);
+    expect(logoRes.headers['content-type']).toBe('image/png');
+    expect(logoRes.headers['access-control-allow-origin']).toBe('*');
+    expect(logoRes.rawPayload.subarray(0, 4)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+
+    await app.close();
+  });
+
+  it('uses PUBLIC_URL for manifest logo when configured', async () => {
+    const config = loadConfig({ NODE_ENV: 'test', PUBLIC_URL: 'https://subs.example.com/' });
+    const app = await buildApp({ config, logger: false });
+
+    const res = await app.inject({
+      method: 'GET',
+      url: '/manifest.json',
+    });
+
+    expect(res.statusCode).toBe(200);
+    expect(res.json().logo).toBe('https://subs.example.com/logo.png');
 
     await app.close();
   });

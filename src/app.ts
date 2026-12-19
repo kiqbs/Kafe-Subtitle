@@ -61,7 +61,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     });
 
   await registerHealthRoute(app);
-  await registerManifestRoute(app);
+  await registerManifestRoute(app, { config });
   await registerSubtitlesRoute(app, { config, providerManager, cache });
   await registerDownloadRoute(app, { config, providerManager, cache });
 

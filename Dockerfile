@@ -21,6 +21,7 @@ COPY package.json package-lock.json* ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --from=builder /app/dist ./dist
+COPY ico/logo.png ./ico/logo.png
 
 USER node
 
